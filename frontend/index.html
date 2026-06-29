@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSA ExamGuard AI - Intelligent Multi-Agent Proctoring System</title>
+    <!-- GFM / Standard Fonts -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Main Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-halved"></i>
+            <span>ExamGuard AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item active"><i class="fas fa-home"></i> Home</a>
+            <a href="teacher.html" class="nav-item"><i class="fas fa-chalkboard-teacher"></i> Teacher Portal</a>
+            <a href="student.html" class="nav-item"><i class="fas fa-user-graduate"></i> Student Portal</a>
+        </div>
+    </nav>
+
+    <!-- Hero Area -->
+    <header class="landing-hero animate">
+        <h1>SSA ExamGuard AI</h1>
+        <p>Intelligent Multi-Agent Online Examination & Proctoring System</p>
+        <div style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Powered by Google Agent SDK (ADK) and Gemini Models. Secure your digital examinations in real-time with state-of-the-art vision telemetry and browser behavior compliance auditing.
+        </div>
+    </header>
+
+    <!-- Portal Navigation Cards -->
+    <section class="portal-selection">
+        <div class="card portal-card" onclick="window.location.href='teacher.html'">
+            <i class="fas fa-user-tie"></i>
+            <h3>Teacher Portal</h3>
+            <p>Author questionnaires, configure exam codes, inspect statistical curves, and download detailed integrity logs.</p>
+            <button class="btn btn-primary" style="width: 100%;">Access Portal <i class="fas fa-arrow-right"></i></button>
+        </div>
+        
+        <div class="card portal-card" onclick="window.location.href='student.html'">
+            <i class="fas fa-user-graduate"></i>
+            <h3>Student Portal</h3>
+            <p>Authenticate with an exam code, verify your camera stream, take your test, and receive instant performance summaries.</p>
+            <button class="btn btn-primary" style="width: 100%;">Access Portal <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- Platform Features Grid -->
+    <section class="features-section">
+        <h2 class="features-title">Cutting-Edge Intelligent Auditing Features</h2>
+        <div class="features-grid">
+            <div class="feature-box">
+                <i class="fas fa-eye"></i>
+                <h4>AI Proctoring</h4>
+                <p>Monitors gaze direction, face presence, multiple users, camera blockage, and lighting conditions in real-time.</p>
+            </div>
+            
+            <div class="feature-box">
+                <i class="fas fa-desktop"></i>
+                <h4>Live Monitoring</h4>
+                <p>WebSocket pipeline streams browser metrics and alerts teacher terminals of immediate compliance anomalies.</p>
+            </div>
+            
+            <div class="feature-box">
+                <i class="fas fa-brain"></i>
+                <h4>Risk Detection</h4>
+                <p>Gemini LLM agent analyzes raw telemetry logs to build structured cheating risk ratings and explanations.</p>
+            </div>
+            
+            <div class="feature-box">
+                <i class="fas fa-file-invoice"></i>
+                <h4>Exam Reports</h4>
+                <p>Generate comprehensive exam audit scorecards with a chronological timeline of compliance deviations.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <p>&copy; 2026 SSA ExamGuard AI. Agents for Good Track. Built with Google ADK, FastAPI & Gemini.</p>
+    </footer>
+
+</body>
+</html>

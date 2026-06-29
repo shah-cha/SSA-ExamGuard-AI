@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - SSA ExamGuard AI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for analytics visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Main Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-halved"></i>
+            <span>ExamGuard AI - Teacher Console</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+            <a href="teacher.html" class="nav-item active"><i class="fas fa-chalkboard-teacher"></i> Teacher Portal</a>
+            <a href="student.html" class="nav-item"><i class="fas fa-user-graduate"></i> Student Portal</a>
+        </div>
+    </nav>
+
+    <!-- App Dashboard Layout -->
+    <div class="app-container">
+        
+        <!-- Dashboard Sidebar Navigation -->
+        <aside class="sidebar">
+            <button class="sidebar-btn active" onclick="switchSection('create-exam-section', this)">
+                <i class="fas fa-plus-circle"></i> Create Exam
+            </button>
+            <button class="sidebar-btn" onclick="switchSection('add-question-section', this)">
+                <i class="fas fa-file-signature"></i> Add Questions
+            </button>
+            <button class="sidebar-btn" onclick="switchSection('publish-exam-section', this)">
+                <i class="fas fa-check-double"></i> Publish Exam
+            </button>
+            <button class="sidebar-btn" onclick="switchSection('analytics-section', this)">
+                <i class="fas fa-chart-bar"></i> Exam Analytics
+            </button>
+        </aside>
+
+        <!-- Main Content Portal Area -->
+        <main class="main-content">
+
+            <!-- ========================================== -->
+            <!-- 1. CREATE EXAM SECTION PANEL -->
+            <!-- ========================================== -->
+            <section id="create-exam-section" class="section-panel active">
+                <div class="card" style="max-width: 600px; margin: 0 auto;">
+                    <div class="card-title">
+                        <i class="fas fa-plus-circle"></i> Create New Exam Code
+                    </div>
+                    
+                    <form id="create-exam-form" onsubmit="handleCreateExam(event)">
+                        <div class="form-group">
+                            <label for="exam-title">Exam Title / Subject Name</label>
+                            <input type="text" id="exam-title" class="form-control" placeholder="e.g., Introduction to AI Safety" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="exam-duration">Duration (Minutes)</label>
+                                <input type="number" id="exam-duration" class="form-control" placeholder="e.g., 60" min="5" max="180" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="exam-teacher">Teacher Name</label>
+                                <input type="text" id="exam-teacher" class="form-control" placeholder="e.g., Prof. Harrison" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Generate Exam Code <i class="fas fa-circle-notch fa-spin btn-spinner" style="display:none;"></i>
+                        </button>
+                    </form>
+
+                    <!-- Exam Code Output Display -->
+                    <div id="exam-code-result" class="exam-code-display" style="display:none;">
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase;">Generated Exam Code</div>
+                            <code id="display-code">--------</code>
+                        </div>
+                        <button class="btn btn-outline" onclick="copyExamCode()"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- 2. ADD QUESTION SECTION PANEL -->
+            <!-- ========================================== -->
+            <section id="add-question-section" class="section-panel">
+                <div class="card" style="max-width: 700px; margin: 0 auto;">
+                    <div class="card-title">
+                        <i class="fas fa-file-signature"></i> Add Questionnaire Item
+                    </div>
+                    
+                    <form id="add-question-form" onsubmit="handleAddQuestion(event)">
+                        <div class="form-group">
+                            <label for="question-exam-code">Exam Code</label>
+                            <input type="text" id="question-exam-code" class="form-control" placeholder="Enter generated Exam Code" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="question-text">Question Text</label>
+                            <textarea id="question-text" class="form-control" rows="3" placeholder="Enter question query description here" required></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="question-marks">Marks Allowed</label>
+                                <input type="number" id="question-marks" class="form-control" value="1.0" step="0.5" min="0.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="question-answer-type">Answer Selection Type</label>
+                                <select id="question-answer-type" class="form-control" onchange="toggleMultiAnswerSelect()">
+                                    <option value="single">Single Choice (Radio)</option>
+                                    <option value="multi">Multiple Selection (Checkbox)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Option Editor Fields -->
+                        <div class="form-group">
+                            <label>Question Answer Options</label>
+                            <div id="options-inputs-container">
+                                <div class="option-input-wrapper">
+                                    <input type="radio" name="correct-option-marker" class="option-marker" value="0" checked>
+                                    <input type="text" class="form-control option-text" placeholder="Option 1 text content" required>
+                                </div>
+                                <div class="option-input-wrapper">
+                                    <input type="radio" name="correct-option-marker" class="option-marker" value="1">
+                                    <input type="text" class="form-control option-text" placeholder="Option 2 text content" required>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button type="button" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;" onclick="addOptionField()">
+                                    <i class="fas fa-plus"></i> Add Option
+                                </button>
+                                <button type="button" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem; color: var(--color-danger);" onclick="removeLastOptionField()">
+                                    <i class="fas fa-minus"></i> Remove Option
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">
+                            Add Question <i class="fas fa-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- 3. PUBLISH EXAM SECTION PANEL -->
+            <!-- ========================================== -->
+            <section id="publish-exam-section" class="section-panel">
+                <div class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+                    <div class="card-title" style="justify-content: center;">
+                        <i class="fas fa-check-double"></i> Publish Exam Results
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                        Publishing the exam closes the session. Student scores are sealed, and the exam code becomes inactive to prevent new candidates from logging in.
+                    </p>
+
+                    <form id="publish-exam-form" onsubmit="handlePublishExam(event)">
+                        <div class="form-group">
+                            <label for="publish-exam-code">Exam Code</label>
+                            <input type="text" id="publish-exam-code" class="form-control" placeholder="Enter Exam Code to close & publish" required style="text-align: center; font-size: 1.2rem; font-weight: 600;">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-danger" style="width: 100%; margin-top: 1rem;">
+                            Seal and Publish Exam <i class="fas fa-lock"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- 4. ANALYTICS & REPORT SECTION PANEL -->
+            <!-- ========================================== -->
+            <section id="analytics-section" class="section-panel">
+                <!-- Select Code Search Header -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-title">
+                        <i class="fas fa-chart-line"></i> Retrieve Exam Analytics Logs
+                    </div>
+                    <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                            <label for="analytics-exam-code">Exam Code</label>
+                            <input type="text" id="analytics-exam-code" class="form-control" placeholder="Enter Exam Code (e.g. F83C1A2B)" required>
+                        </div>
+                        <button class="btn btn-primary" onclick="loadExamAnalytics()">
+                            Query Metrics <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Metrics Dashboard Panel (Hidden by default until loaded) -->
+                <div id="analytics-dashboard" style="display:none;">
+                    
+                    <!-- Metrics Summary Cards -->
+                    <div class="metrics-row">
+                        <div class="metric-card">
+                            <div class="label">Total Candidates</div>
+                            <div id="metric-candidates" class="value">0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="label">Average Score</div>
+                            <div id="metric-avg-score" class="value">0.0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="label">Integrity Alerts</div>
+                            <div id="metric-alerts" class="value" style="background: var(--color-danger); -webkit-background-clip: text;">0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="label">Status</div>
+                            <div id="metric-status" class="value" style="font-size: 1.5rem; line-height: 2.2;">Inactive</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Risk Distribution Chart Card -->
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-circle-exclamation"></i> Proctor Risk Distribution</div>
+                            <div style="height: 300px; position: relative;">
+                                <canvas id="riskChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Compliance Anomaly Count Chart Card -->
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-chart-pie"></i> Submission Distribution</div>
+                            <div style="height: 300px; position: relative;">
+                                <canvas id="submissionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sessions Listing Table -->
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-users-viewfinder"></i> Candidate Exam Sessions</div>
+                        <div style="overflow-x: auto; width: 100%;">
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">
+                                        <th style="padding: 1rem;">Session ID</th>
+                                        <th style="padding: 1rem;">Student ID</th>
+                                        <th style="padding: 1rem;">Start Time</th>
+                                        <th style="padding: 1rem;">Status</th>
+                                        <th style="padding: 1rem;">Score</th>
+                                        <th style="padding: 1rem;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidates-table-body">
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                                            No active candidate sessions registered for this exam.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script Layer -->
+    <script src="js/api.js"></script>
+    <script src="js/teacher.js"></script>
+</body>
+</html>

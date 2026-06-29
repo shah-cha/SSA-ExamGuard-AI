@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "exam-telemetry-server": {
+      "command": "python",
+      "args": ["-m", "mcp.telemetry_server"],
+      "env": {}
+    }
+  }
+}

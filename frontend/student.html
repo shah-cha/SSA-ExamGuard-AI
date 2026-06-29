@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Exam Room - SSA ExamGuard AI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-halved"></i>
+            <span>ExamGuard AI - Examination Portal</span>
+        </div>
+        <div class="nav-links" id="navigation-links">
+            <a href="index.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+            <a href="teacher.html" class="nav-item"><i class="fas fa-chalkboard-teacher"></i> Teacher Portal</a>
+            <a href="student.html" class="nav-item active"><i class="fas fa-user-graduate"></i> Student Portal</a>
+        </div>
+    </nav>
+
+    <!-- Base Layout Container -->
+    <main class="main-content">
+
+        <!-- ========================================== -->
+        <!-- 1. STUDENT LOGIN / VERIFICATION VIEW -->
+        <!-- ========================================== -->
+        <section id="auth-panel" class="student-auth-container card animate">
+            <div class="card-title" style="justify-content: center;">
+                <i class="fas fa-user-shield"></i> Exam Integrity Verification
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+                Please input your authorized Student Identifier and the specific Exam Code provided by your instructor to launch the secure testing environment.
+            </p>
+            
+            <form id="student-login-form" onsubmit="handleStartExam(event)">
+                <div class="form-group">
+                    <label for="student-id">Student ID</label>
+                    <input type="text" id="student-id" class="form-control" placeholder="e.g. stud_98765" required style="font-size: 1.1rem; padding: 0.9rem;">
+                </div>
+                <div class="form-group">
+                    <label for="student-exam-code">Exam Code</label>
+                    <input type="text" id="student-exam-code" class="form-control" placeholder="e.g. E4A71B2F" required style="text-align: center; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.05em; padding: 0.9rem; text-transform: uppercase;">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; font-size: 1.1rem; padding: 1rem;">
+                    Launch Secured Exam Room <i class="fas fa-door-open"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. SECURE EXAM VIEWPORT (ACTIVE EXAM GRID) -->
+        <!-- ========================================== -->
+        <section id="exam-panel" class="exam-viewport animate" style="display:none;">
+            
+            <!-- Left Side: Interactive Questionnaire Console -->
+            <div class="card question-panel">
+                <!-- Exam Room Header -->
+                <div class="exam-header">
+                    <div>
+                        <h2 id="exam-display-title" style="font-size: 1.5rem; font-weight: 700;">Loading Exam Questionnaire...</h2>
+                        <div id="exam-display-student" style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-top: 0.2rem;">Candidate: stud_98765</div>
+                    </div>
+                    <div id="countdown-timer" class="exam-timer">
+                        <i class="fas fa-hourglass-half"></i> <span id="timer-text">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Main Active Question Area -->
+                <div class="question-container">
+                    <div id="question-index-label" class="question-num">Question 1 of 1</div>
+                    <div id="question-display-text" class="question-text">
+                        Please wait. Loading exam sheet structure...
+                    </div>
+                    
+                    <!-- Answers Options List -->
+                    <form id="question-answers-form">
+                        <div id="question-choices-container" class="choices-list">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Navigation Controls Footer -->
+                <div class="exam-navigation">
+                    <button class="btn btn-outline" id="prev-btn" onclick="navigateQuestion(-1)" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    
+                    <!-- Question indicator dots -->
+                    <div id="question-dots-indicator" style="display: flex; gap: 0.5rem; justify-content: center;">
+                        <!-- dots injected here -->
+                    </div>
+                    
+                    <button class="btn btn-outline" id="next-btn" onclick="navigateQuestion(1)">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <button class="btn btn-success" id="submit-exam-btn" onclick="confirmSubmitExam()" style="display:none;">
+                        Submit Examination <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: AI Proctoring & Compliance Dashboard -->
+            <div class="monitoring-panel">
+                
+                <!-- Live Video Feed Container -->
+                <div class="card" style="padding: 1.2rem;">
+                    <div class="camera-preview-wrapper" id="webcam-container">
+                        <!-- Simulated stream or browser mediaDevices -->
+                        <video id="webcam-video" autoplay playsinline muted></video>
+                        <canvas id="telemetry-canvas" style="display:none;" width="640" height="480"></canvas>
+                        
+                        <div class="camera-status-overlay">
+                            <span class="badge badge-success" id="camera-active-badge"><i class="fas fa-video"></i> Live</span>
+                        </div>
+                        
+                        <div class="camera-overlay-loading" id="camera-loading-overlay">
+                            <i class="fas fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--accent-cyan);"></i>
+                            <div>Requesting webcam validation...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time AI Status Badges Grid -->
+                <div class="card" style="padding: 1.5rem;">
+                    <div class="card-title" style="font-size: 1.1rem; margin-bottom: 1.2rem; padding-bottom: 0.5rem;">
+                        <i class="fas fa-signal"></i> Integrity Sensor Matrices
+                    </div>
+                    <div class="integrity-badges-grid">
+                        <div class="integrity-badge success" id="sensor-camera">
+                            <i class="fas fa-camera"></i> Camera Connected
+                        </div>
+                        <div class="integrity-badge success" id="sensor-face">
+                            <i class="fas fa-smile"></i> Face Detected
+                        </div>
+                        <div class="integrity-badge success" id="sensor-multi-face">
+                            <i class="fas fa-users-slash"></i> Single Candidate
+                        </div>
+                        <div class="integrity-badge success" id="sensor-gaze">
+                            <i class="fas fa-eye"></i> Looking Forward
+                        </div>
+                        <div class="integrity-badge success" id="sensor-browser">
+                            <i class="fas fa-window-maximize"></i> Browser Focused
+                        </div>
+                        <div class="integrity-badge success" id="sensor-fullscreen">
+                            <i class="fas fa-expand"></i> Fullscreen Mode
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Risk Rating Dashboard -->
+                <div class="card risk-indicator-box">
+                    <div class="card-title" style="font-size: 1.1rem; width: 100%; text-align: left; padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                        <i class="fas fa-brain"></i> Proctor Risk Assessment
+                    </div>
+                    <div class="risk-level-circle low" id="risk-rating-dial">
+                        <span class="score" id="risk-rating-score">0%</span>
+                        <span class="label" id="risk-rating-category">Low Risk</span>
+                    </div>
+                    <div class="risk-text-summary" id="risk-rating-reasoning">
+                        Candidate shows nominal gaze parameters and stable browser execution.
+                    </div>
+                </div>
+
+                <!-- Live Telemetry Incident Feed -->
+                <div class="card" style="padding: 1.5rem;">
+                    <div class="card-title" style="font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                        <i class="fas fa-terminal"></i> Integrity Audit Feed
+                    </div>
+                    <div class="telemetry-log-feed" id="telemetry-console">
+                        <div class="telemetry-log-entry">Session started. Initializing compliance logs...</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. POST-EXAM RESULTS SCREEN PANEL -->
+        <!-- ========================================== -->
+        <section id="results-panel" class="result-screen card animate" style="display:none;">
+            <div class="card-title" style="justify-content: center; font-size: 1.8rem; border-bottom: none; padding-bottom: 0;">
+                <i class="fas fa-circle-check" style="color: var(--color-success); font-size: 2.2rem; margin-bottom: 1rem;"></i>
+                <br>Exam Submitted Successfully
+            </div>
+            
+            <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 2rem auto; font-size: 0.95rem;">
+                Your answers have been graded by the system. The multi-agent integrity report has been saved to the secure auditing log ledger.
+            </p>
+
+            <div class="result-score-circle">
+                <span class="percentage" id="final-score-percent">0%</span>
+                <span class="marks" id="final-score-marks">0.0 / 0.0 Marks</span>
+            </div>
+
+            <div class="result-summary-card">
+                <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-robot"></i> Multi-Agent Proctor Verdict
+                </div>
+                <div style="margin-bottom: 0.8rem; display: flex; align-items: center; gap: 1rem;">
+                    <span class="badge badge-success" id="verdict-risk-badge" style="font-size: 0.85rem;">Low Risk</span>
+                    <span style="font-size: 0.9rem; font-weight: 600;" id="verdict-risk-score">Assessment Score: 0.0%</span>
+                </div>
+                <div id="verdict-risk-reasoning" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; font-style: italic;">
+                    No anomalies recorded during this exam session.
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; justify-content: center;">
+                <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Back to Home</button>
+                <button class="btn btn-primary" id="view-report-btn" onclick="redirectToReport()"><i class="fas fa-file-invoice"></i> View Audit Report</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Script Layer -->
+    <script src="js/api.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>

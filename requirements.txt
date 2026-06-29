@@ -1,0 +1,22 @@
+# Google ADK & Gemini
+google-adk>=2.0.0
+google-genai>=0.1.1
+
+# Model Context Protocol (MCP)
+mcp>=1.0.0
+
+# API and Web Server
+fastapi>=0.110.0
+uvicorn>=0.28.0
+
+# ML and Vision (Eye/Gaze Tracking, Posture & Face Analysis)
+mediapipe>=0.10.11
+opencv-python>=4.9.0.80
+
+# Data Validation and Configuration
+pydantic>=2.6.4
+python-dotenv>=1.0.1
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.5
